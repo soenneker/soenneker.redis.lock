@@ -28,7 +28,7 @@ public sealed class RedisLockUtil : IRedisLockUtil
 
         bool result = value is not null;
 
-        if (result)
+        if (result && _logger.IsEnabled(LogLevel.Debug))
             _logger.LogDebug("Redis lock ({lockName}) is currently set", lockName);
 
         return result;
@@ -44,7 +44,7 @@ public sealed class RedisLockUtil : IRedisLockUtil
         var lockToken = System.Guid.NewGuid().ToString();
         bool acquired = await _redisUtil.SetIfNotExists(lockName, lockToken, expiration, cancellationToken).NoSync();
 
-        if (acquired)
+        if (acquired && _logger.IsEnabled(LogLevel.Debug))
             _logger.LogDebug("Acquired Redis lock ({lockName}) with expiration ({expiration})", lockName, expiration);
 
         return acquired ? new RedisLockHandle(this, lockName, lockToken) : null;
